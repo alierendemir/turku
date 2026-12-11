@@ -20,5 +20,7 @@ Sıradakiler (1.4 sonrası):
 - Pir Sultan Abdal için Vikikaynak dışında kamu malı bir kaynak bul (örneğin 1950 öncesi basılmış ve telifi düşmüş derlemeler). Günümüz derlemeleri (Öztelli, Aslanoğlu) telifli olabilir.
 - Dertli Divani'nin sözleri telifli, yalnızca bağlantı eklenir.
 
+Sürüm 1.5 (11 Aralık 2026): Bakım sürümü. Arama metni her kayıt için bir kez hazırlanıyor, bu sayede telefonda yazarken liste daha hızlı tepki veriyor. Bir türküden listeye dönünce kaldığın yer korunuyor. Bozuk bir bağlantı açıldığında uygulama artık takılı kalmıyor. iPhone'da akort aletinin ses bağlamı düğmeye dokunulduğu anda açılıyor. Ekran okuyucular için yıldız düğmeleri türkünün adını söylüyor, sayfa başlığı ve odak her sayfada güncelleniyor. Maskable simge çevrimdışı önbelleğe eklendi.
+
 İleride:
 - Google Play için TWA paketi (Bubblewrap ya da PWABuilder) ve `app/.well-known/assetlinks.json`.

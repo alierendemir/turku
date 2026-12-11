@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var SURUM = "1.4";
+  var SURUM = "1.5";
   var sayfa = document.getElementById("sayfa");
 
   /* ---------- Yardımcılar ---------- */
@@ -11,8 +11,16 @@
     try { var d = localStorage.getItem(anahtar); return d === null ? varsayilan : JSON.parse(d); } catch (e) { return varsayilan; }
   }
   function yaz(anahtar, deger) {
+    if (anahtar === "turku-yildiz") yildizOnbellek = null;
+    if (anahtar === "turku-kendi") kendiOnbellek = null;
     try { localStorage.setItem(anahtar, JSON.stringify(deger)); } catch (e) { bildir("Bu tarayıcıda kayıt yapılamıyor."); }
   }
+  /* Repertuvar ve eklenen türküler her satırda yeniden okunmasın diye bellekte tutulur.
+     Başka bir sekmede değişirse önbellek boşaltılır. */
+  var yildizOnbellek = null, kendiOnbellek = null;
+  window.addEventListener("storage", function () { yildizOnbellek = null; kendiOnbellek = null; });
+  function cozum(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function guvenliAdres(u) { return /^https?:\/\//i.test(String(u || "")); }
   function kacis(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
@@ -43,14 +51,26 @@
   var DILLER = { tr: "Türkçe", ku: "Kurmancî", zz: "Kirmanckî (Zazaca)" };
 
   /* ---------- Veri ---------- */
-  function kendiTurkuler() { return oku("turku-kendi", []); }
+  function kendiTurkuler() {
+    if (!kendiOnbellek) kendiOnbellek = oku("turku-kendi", []);
+    return JSON.parse(JSON.stringify(kendiOnbellek));
+  }
   function tumTurkuler() {
     var hazir = (window.TURKULER || []).map(function (t) { return t; });
     return hazir.concat(kendiTurkuler().map(function (t) { t.kendi = true; return t; }));
   }
-  function turkuBul(id) { return tumTurkuler().filter(function (t) { return t.id === id; })[0]; }
-  function yildizlar() { return oku("turku-yildiz", []); }
-  function yildizliMi(id) { return yildizlar().indexOf(id) >= 0; }
+  var hazirIndeks = null;
+  function turkuBul(id) {
+    if (!hazirIndeks) { hazirIndeks = {}; (window.TURKULER || []).forEach(function (t) { hazirIndeks[t.id] = t; }); }
+    if (hazirIndeks[id]) return hazirIndeks[id];
+    return kendiTurkuler().map(function (t) { t.kendi = true; return t; }).filter(function (t) { return t.id === id; })[0];
+  }
+  function yildizlar() {
+    if (!yildizOnbellek) yildizOnbellek = oku("turku-yildiz", []);
+    return yildizOnbellek.slice();
+  }
+  function yildizliMi(id) { if (!yildizOnbellek) yildizlar(); return yildizOnbellek.indexOf(id) >= 0; }
+  function yildizEtiketi(ad, secili) { return "“" + ad + "” " + (secili ? "repertuvardan çıkar" : "repertuvara ekle"); }
   function yildizDegistir(id) {
     var y = yildizlar(), i = y.indexOf(id);
     if (i >= 0) y.splice(i, 1); else y.push(id);
@@ -64,8 +84,15 @@
     });
     return adlar;
   }
+  /* Sadeleştirilmiş arama metni her kayıt için bir kez hesaplanır. Tuşa her basışta 1000'i aşkın sözü yeniden işlemek telefonu yavaşlatıyordu. */
+  var aramaOnbellek = typeof WeakMap === "function" ? new WeakMap() : null;
   function aramaMetni(t) {
-    return sadelestir([t.ad, t.sair, t.yore, seslendirenler(t).join(" "), (t.soz || []).join(" ")].join(" "));
+    var m = aramaOnbellek && aramaOnbellek.get(t);
+    if (m === undefined || m === null) {
+      m = sadelestir([t.ad, t.sair, t.yore, seslendirenler(t).join(" "), (t.soz || []).join(" ")].join(" "));
+      if (aramaOnbellek) aramaOnbellek.set(t, m);
+    }
+    return m;
   }
 
   /* ---------- Ayarlar ---------- */
@@ -115,7 +142,7 @@
     var h = location.hash.replace(/^#\/?/, "");
     var soru = h.indexOf("?"), parametre = "";
     if (soru >= 0) { parametre = h.slice(soru + 1); h = h.slice(0, soru); }
-    var parca = h.split("/").map(decodeURIComponent);
+    var parca = h.split("/").map(cozum);
     if (parca[0] !== "t") { kilitBirak(); document.body.classList.remove("okuma"); }
     if (parca[0] !== "akort" && window.Akort) Akort.durdur();
     var sekme = "liste";
@@ -128,10 +155,26 @@
     else if (parca[0] === "hakkinda") { hakkindaSayfasi(); sekme = ""; }
     else listeSayfasi();
     Array.prototype.forEach.call(document.querySelectorAll(".alt-menu a"), function (a) {
-      a.classList.toggle("etkin", a.getAttribute("data-sekme") === sekme);
+      var etkin = a.getAttribute("data-sekme") === sekme;
+      a.classList.toggle("etkin", etkin);
+      if (etkin) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    var baslik = sayfa.querySelector("h1");
+    document.title = baslik && parca[0] ? baslik.textContent + " · Türkü Defteri" : "Türkü Defteri";
   }
-  window.addEventListener("hashchange", function () { yonlendir(); window.scrollTo(0, 0); });
+
+  /* Liste sayfalarına dönüldüğünde kaldığın yer korunur. Bir türküden geri gelince listenin başına atlamazsın. */
+  function rotaAnahtari(h) { return String(h || "").replace(/^#?\/?/, ""); }
+  function korunanRota(k) { return /^($|sanatcilar$|kisi\/|repertuvar$)/.test(k); }
+  var kaydirma = {}, oncekiRota = rotaAnahtari(location.hash);
+  window.addEventListener("hashchange", function () {
+    var yeni = rotaAnahtari(location.hash);
+    if (korunanRota(oncekiRota)) kaydirma[oncekiRota] = window.scrollY;
+    oncekiRota = yeni;
+    yonlendir();
+    window.scrollTo(0, korunanRota(yeni) && kaydirma[yeni] ? kaydirma[yeni] : 0);
+    try { sayfa.focus({ preventScroll: true }); } catch (e) { sayfa.focus(); }
+  });
 
   /* ---------- Liste ---------- */
   function satirHtml(t, ek) {
@@ -146,7 +189,7 @@
     if (!t.soz || !t.soz.length) rozet += '<span class="rozet">Bağlantı</span>';
     var y = yildizliMi(t.id);
     return '<li class="satir"><a href="#/t/' + encodeURIComponent(t.id) + (ek || "") + '"><span class="ad">' + kacis(t.ad) + rozet + '</span><span class="bilgi">' + kacis(bilgi.join(" · ")) + "</span></a>" +
-      '<button class="yildiz-dugme" data-yildiz="' + kacis(t.id) + '" aria-pressed="' + y + '" aria-label="' + (y ? "Repertuvardan çıkar" : "Repertuvara ekle") + '">' + YILDIZ_SVG + "</button></li>";
+      '<button class="yildiz-dugme" data-yildiz="' + kacis(t.id) + '" data-ad="' + kacis(t.ad) + '" aria-pressed="' + y + '" aria-label="' + kacis(yildizEtiketi(t.ad, y)) + '">' + YILDIZ_SVG + "</button></li>";
   }
 
   function yildizBagla(kok, sonra) {
@@ -154,7 +197,7 @@
       b.addEventListener("click", function () {
         var eklendi = yildizDegistir(b.getAttribute("data-yildiz"));
         b.setAttribute("aria-pressed", eklendi ? "true" : "false");
-        b.setAttribute("aria-label", eklendi ? "Repertuvardan çıkar" : "Repertuvara ekle");
+        b.setAttribute("aria-label", yildizEtiketi(b.getAttribute("data-ad") || "", eklendi));
         bildir(eklendi ? "Repertuvarına eklendi" : "Repertuvardan çıkarıldı");
         if (sonra) sonra();
       });
@@ -168,7 +211,7 @@
     var turSec = [["hepsi", "Tümü"], ["deyis", "Deyiş ve nefes"], ["turku", "Türkü"], ["ozgun", "Özgün"], ["siir", "Şiir ve gazel"], ["ku", "Kurmancî"], ["zz", "Zazaca"], ["kendi", "Eklediklerim"]];
     sayfa.innerHTML =
       '<h1>Türküler</h1><p class="alt-baslik">' + tumu.length + ' kayıt. Yıldızladıkların Repertuvarım sekmesinde toplanır.</p>' +
-      '<input class="arama" type="search" id="ara" placeholder="Türkü, dize, ozan ya da sanatçı ara" autocomplete="off" value="' + kacis(listeDurumu.ara) + '">' +
+      '<input class="arama" type="search" id="ara" aria-label="Türkü, dize, ozan ya da sanatçı ara" placeholder="Türkü, dize, ozan ya da sanatçı ara" autocomplete="off" value="' + kacis(listeDurumu.ara) + '">' +
       '<div class="cipler" role="group" aria-label="Tür">' + turSec.map(function (x) {
         return '<button class="cip" data-tur="' + x[0] + '" aria-pressed="' + (listeDurumu.tur === x[0]) + '">' + x[1] + "</button>";
       }).join("") + "</div>" +
@@ -198,14 +241,18 @@
         html += satirHtml(t);
       });
       html += "</ul>";
-      var serit = liste.length > 25 ? '<nav class="harf-serit" aria-label="Harfler">' + harfler.map(function (h) { return '<a href="javascript:void(0)" data-git="' + kacis(h) + '">' + kacis(h) + "</a>"; }).join("") + "</nav>" : "";
+      var serit = liste.length > 25 ? '<nav class="harf-serit" aria-label="Harfler">' + harfler.map(function (h) { return '<button type="button" data-git="' + kacis(h) + '" aria-label="' + kacis(h) + ' harfine git">' + kacis(h) + "</button>"; }).join("") + "</nav>" : "";
       sonuc.innerHTML = serit + html;
       yildizBagla(sonuc);
       Array.prototype.forEach.call(sonuc.querySelectorAll("[data-git]"), function (a) {
         a.addEventListener("click", function () { var el = document.getElementById("harf-" + a.getAttribute("data-git")); if (el) el.scrollIntoView({ behavior: "smooth" }); });
       });
     }
-    document.getElementById("ara").addEventListener("input", function (e) { listeDurumu.ara = e.target.value; ciz(); });
+    var araZaman;
+    document.getElementById("ara").addEventListener("input", function (e) {
+      listeDurumu.ara = e.target.value;
+      clearTimeout(araZaman); araZaman = setTimeout(ciz, 150);
+    });
     Array.prototype.forEach.call(sayfa.querySelectorAll("[data-tur]"), function (b) {
       b.addEventListener("click", function () {
         listeDurumu.tur = b.getAttribute("data-tur");
@@ -241,7 +288,7 @@
     if (t.yore) kunye.push("Yöre: " + kacis(t.yore));
     if (t.tur) kunye.push(kacis(TURLER[t.tur] || t.tur));
     if (t.dil && t.dil !== "tr") kunye.push(kacis(DILLER[t.dil] || t.dil));
-    var kaynakHtml = t.kaynak ? '<p class="kunye">Metnin kaynağı: ' + (t.kaynak.url ? '<a href="' + kacis(t.kaynak.url) + '" target="_blank" rel="noopener">' + kacis(t.kaynak.ad) + "</a>" : kacis(t.kaynak.ad)) + (t.kaynak.not ? ". " + kacis(t.kaynak.not) : "") + "</p>" : "";
+    var kaynakHtml = t.kaynak ? '<p class="kunye">Metnin kaynağı: ' + (t.kaynak.url && guvenliAdres(t.kaynak.url) ? '<a href="' + kacis(t.kaynak.url) + '" target="_blank" rel="noopener">' + kacis(t.kaynak.ad) + "</a>" : kacis(t.kaynak.ad)) + (t.kaynak.not ? ". " + kacis(t.kaynak.not) : "") + "</p>" : "";
     var dinle = (t.dinle || []).filter(function (d) { return d.yt; });
     var dinleHtml = dinle.length ? '<h2>Dinle</h2><ul class="dinle-liste">' + dinle.map(function (d) {
       return '<li><a href="https://www.youtube.com/watch?v=' + kacis(d.yt) + '" target="_blank" rel="noopener"><span class="oynat"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span><span><strong>' + kacis(d.kim || "YouTube") + "</strong><small>" + kacis(d.baslik || "YouTube'da aç") + "</small></span></a></li>";
@@ -259,7 +306,7 @@
     var notlar = oku("turku-not-" + t.id, "");
     sayfa.innerHTML =
       '<a class="geri" href="' + (repertuvardan ? "#/repertuvar" : "#/") + '">‹ ' + (repertuvardan ? "Repertuvarım" : "Türküler") + "</a>" +
-      '<div class="soz-ust"><h1>' + kacis(t.ad) + '</h1><button class="yildiz-dugme" data-yildiz="' + kacis(t.id) + '" aria-pressed="' + y + '" aria-label="' + (y ? "Repertuvardan çıkar" : "Repertuvara ekle") + '">' + YILDIZ_SVG + "</button></div>" +
+      '<div class="soz-ust"><h1>' + kacis(t.ad) + '</h1><button class="yildiz-dugme" data-yildiz="' + kacis(t.id) + '" data-ad="' + kacis(t.ad) + '" aria-pressed="' + y + '" aria-label="' + kacis(yildizEtiketi(t.ad, y)) + '">' + YILDIZ_SVG + "</button></div>" +
       '<p class="kunye">' + kunye.join(" · ") + "</p>" +
       '<div class="arac-cubugu">' +
       '<button class="dugme" id="kucult" aria-label="Yazıyı küçült">A−</button>' +
@@ -269,7 +316,7 @@
       '<button class="dugme" id="okuma" aria-pressed="false">Tam ekran</button>' +
       "</div>" +
       sozHtml + kaynakHtml + gezinti + dinleHtml +
-      '<h2>Notlarım</h2><textarea id="notlar" placeholder="Akor, düzen, karar perdesi ya da kendi notların. Yalnızca bu cihazda saklanır.">' + kacis(notlar) + "</textarea>" +
+      '<h2>Notlarım</h2><textarea id="notlar" aria-label="Notlarım" placeholder="Akor, düzen, karar perdesi ya da kendi notların. Yalnızca bu cihazda saklanır.">' + kacis(notlar) + "</textarea>" +
       (t.kendi ? '<div class="dugme-serit"><a class="dugme" href="#/ekle/' + encodeURIComponent(t.id) + '">Düzenle</a><button class="dugme tehlike" id="sil">Sil</button></div>' : "");
 
     yildizBagla(sayfa);
@@ -341,7 +388,7 @@
       r = yildizlar().map(turkuBul).filter(Boolean);
       sayfa.innerHTML = "<h1>Repertuvarım</h1><p class=\"alt-baslik\">Çalmak istediğin parçalar burada eklediğin sırayla durur. Bir parçayı açtığında Önceki ve Sonraki düğmeleriyle repertuvarın içinde gezinebilirsin.</p>" +
         (r.length ? '<ul class="liste">' + r.map(function (t, i) {
-          return satirHtml(t, "?r=1").replace('<button class="yildiz-dugme"', '<button class="yildiz-dugme" data-yukari="' + i + '" aria-label="Yukarı taşı" title="Yukarı taşı" style="width:36px"' + (i === 0 ? " disabled" : "") + '>↑</button><button class="yildiz-dugme"');
+          return satirHtml(t, "?r=1").replace('<button class="yildiz-dugme"', '<button class="yildiz-dugme" data-yukari="' + i + '" aria-label="' + kacis("“" + t.ad + "” yukarı taşı") + '" title="Yukarı taşı" style="width:36px"' + (i === 0 ? " disabled" : "") + '>↑</button><button class="yildiz-dugme"');
         }).join("") + "</ul>" : '<p class="bos">Henüz yıldızladığın bir türkü yok. Listede bir türkünün yanındaki yıldıza dokunduğunda burada görünür.</p>') +
         '<h2>Yedekleme</h2><p class="not">Repertuvarın, notların ve eklediğin türküler bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.</p>' +
         '<div class="dugme-serit"><button class="dugme" id="yedekAl">Yedek dosyası indir</button><label class="dugme" style="margin:0;font-weight:400">Yedeği geri yükle<input type="file" id="yedekYukle" accept="application/json,.json" hidden></label></div>';

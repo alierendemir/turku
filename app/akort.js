@@ -51,9 +51,13 @@ var Akort = (function () {
   function baslat(geriCagir) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error("destek"));
     dinleyici = geriCagir;
+    /* Ses bağlamı dokunuşun hemen içinde açılır. iPhone'da Safari, izin penceresinden sonra açılan bağlamı askıda bırakabiliyor. */
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+    } catch (e) { return Promise.reject(e); }
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
       akis = s;
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state === "suspended") ctx.resume();
       var kaynak = ctx.createMediaStreamSource(s);
       analiz = ctx.createAnalyser();
