@@ -186,7 +186,7 @@ table.duzen { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.duzen th, table.duzen td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--cizgi); }
 
 .harf-serit { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
-.harf-serit a { min-width: 30px; text-align: center; padding: 4px 0; border-radius: 6px; background: var(--kart); border: 1px solid var(--cizgi); text-decoration: none; font-size: 13px; }
+.harf-serit a, .harf-serit button { min-width: 30px; text-align: center; padding: 4px 0; border-radius: 6px; background: var(--kart); border: 1px solid var(--cizgi); text-decoration: none; font-size: 13px; color: var(--vurgu); cursor: pointer; line-height: 1.5; }
 
 .toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--murekkep); color: var(--zemin); padding: 9px 16px; border-radius: 10px; font-size: 14px; z-index: 9; max-width: calc(100% - 32px); }
 
