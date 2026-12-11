@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var SURUM = "1.5";
+  var SURUM = "1.6";
   var sayfa = document.getElementById("sayfa");
 
   /* ---------- Yardımcılar ---------- */
@@ -270,6 +270,50 @@
     ciz();
   }
 
+  /* ---------- Rastgele türkü ve yana kaydırma ---------- */
+  var kaydirmaGecmisi = [], gecisYonu = "";
+  function rastgeleTurku(haric) {
+    var havuz = tumTurkuler().filter(function (t) { return t.soz && t.soz.length && t.id !== haric; });
+    return havuz.length ? havuz[Math.floor(Math.random() * havuz.length)] : null;
+  }
+  /* Sola kaydırınca rastgele bir türkü açılır. Sağa kaydırınca bu yolla açılan bir önceki türküye dönülür,
+     geride türkü yoksa yine rastgele biri gelir. */
+  function kaydirarakGec(mevcutId, yon) {
+    var hedef = null;
+    if (yon === "sag" && kaydirmaGecmisi.length) hedef = kaydirmaGecmisi.pop();
+    else {
+      var t = rastgeleTurku(mevcutId);
+      if (!t) return;
+      kaydirmaGecmisi.push(mevcutId);
+      if (kaydirmaGecmisi.length > 50) kaydirmaGecmisi.shift();
+      hedef = t.id;
+    }
+    gecisYonu = yon;
+    if (!oku("turku-kaydir-ogrendi", false)) yaz("turku-kaydir-ogrendi", true);
+    location.hash = "#/t/" + encodeURIComponent(hedef);
+  }
+  function kaydirmaBagla(alan, mevcutId) {
+    var x0 = 0, y0 = 0, z0 = 0, gecerli = false;
+    alan.addEventListener("touchstart", function (e) {
+      gecerli = false;
+      if (e.touches.length !== 1) return;
+      var d = e.touches[0];
+      /* Ekran kenarından başlayan hareket tarayıcının geri hareketine bırakılır. */
+      if (d.clientX < 24 || d.clientX > window.innerWidth - 24) return;
+      x0 = d.clientX; y0 = d.clientY; z0 = Date.now(); gecerli = true;
+    }, { passive: true });
+    alan.addEventListener("touchend", function (e) {
+      if (!gecerli || !e.changedTouches.length) return;
+      gecerli = false;
+      var d = e.changedTouches[0], dx = d.clientX - x0, dy = d.clientY - y0;
+      if (Date.now() - z0 > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+      var secim = window.getSelection ? String(window.getSelection()) : "";
+      if (secim) return;
+      kaydirarakGec(mevcutId, dx < 0 ? "sol" : "sag");
+    }, { passive: true });
+    alan.addEventListener("touchcancel", function () { gecerli = false; }, { passive: true });
+  }
+
   /* ---------- Türkü sayfası ---------- */
   function turkuSayfasi(id, parametre) {
     var t = turkuBul(id);
@@ -278,9 +322,9 @@
     var y = yildizliMi(t.id);
     var sozHtml;
     if (t.soz && t.soz.length) {
-      sozHtml = '<div class="soz">' + t.soz.map(function (k) { return "<p>" + kacis(k) + "</p>"; }).join("") + "</div>";
+      sozHtml = '<div class="soz" id="soz-alani">' + t.soz.map(function (k) { return "<p>" + kacis(k) + "</p>"; }).join("") + "</div>";
     } else {
-      sozHtml = '<div class="kart not">' + kacis(t.not || "Bu kaydın sözleri uygulamada yer almıyor. Aşağıdaki bağlantıdan dinleyebilir, sözlere videonun açıklamasından bakabilirsin.") +
+      sozHtml = '<div class="kart not" id="soz-alani">' + kacis(t.not || "Bu kaydın sözleri uygulamada yer almıyor. Aşağıdaki bağlantıdan dinleyebilir, sözlere videonun açıklamasından bakabilirsin.") +
         ' Sözleri kendin eklemek istersen <a href="#/ekle/' + encodeURIComponent(t.id) + '">buraya dokun</a>. Eklediğin metin yalnızca bu cihazda kalır.</div>';
     }
     var kunye = [];
@@ -315,11 +359,18 @@
       '<span class="ayrac"></span>' +
       '<button class="dugme" id="okuma" aria-pressed="false">Tam ekran</button>' +
       "</div>" +
-      sozHtml + kaynakHtml + gezinti + dinleHtml +
+      sozHtml +
+      '<p class="rastgele-serit"><button type="button" class="dugme" id="rastgele">Rastgele bir türkü aç ›</button>' +
+      (oku("turku-kaydir-ogrendi", false) ? "" : '<span class="not">Sözleri sola kaydırarak da açabilirsin.</span>') + "</p>" +
+      kaynakHtml + gezinti + dinleHtml +
       '<h2>Notlarım</h2><textarea id="notlar" aria-label="Notlarım" placeholder="Akor, düzen, karar perdesi ya da kendi notların. Yalnızca bu cihazda saklanır.">' + kacis(notlar) + "</textarea>" +
       (t.kendi ? '<div class="dugme-serit"><a class="dugme" href="#/ekle/' + encodeURIComponent(t.id) + '">Düzenle</a><button class="dugme tehlike" id="sil">Sil</button></div>' : "");
 
     yildizBagla(sayfa);
+    var sozAlani = document.getElementById("soz-alani");
+    kaydirmaBagla(sozAlani, t.id);
+    if (gecisYonu) { sozAlani.classList.add(gecisYonu === "sol" ? "gelis-sagdan" : "gelis-soldan"); gecisYonu = ""; }
+    document.getElementById("rastgele").addEventListener("click", function () { kaydirarakGec(t.id, "sol"); });
     document.getElementById("kucult").addEventListener("click", function () { yaz("turku-punto", Math.max(14, punto() - 2)); puntoUygula(); });
     document.getElementById("buyut").addEventListener("click", function () { yaz("turku-punto", Math.min(44, punto() + 2)); puntoUygula(); });
     var uyanik = document.getElementById("uyanik");
@@ -332,6 +383,7 @@
     });
     if (uyanikTercih()) kilitAl().then(uyanikDugmeGuncelle);
     var okuma = document.getElementById("okuma");
+    if (document.body.classList.contains("okuma")) { okuma.setAttribute("aria-pressed", "true"); okuma.textContent = "Menüleri göster"; }
     okuma.addEventListener("click", function () {
       var acik = document.body.classList.toggle("okuma");
       okuma.setAttribute("aria-pressed", acik ? "true" : "false");

@@ -151,6 +151,14 @@ h2 { font-size: 18px; margin: 20px 0 8px; }
   margin: 8px 0 18px;
 }
 .soz p { margin: 0 0 1.1em; }
+/* Yana kaydırma: tarayıcı dikey kaydırmayı yönetir, yatay hareket rastgele türkü için kullanılır. */
+#soz-alani { touch-action: pan-y pinch-zoom; }
+.rastgele-serit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
+.gelis-sagdan { animation: gelis-sagdan .22s ease-out; }
+.gelis-soldan { animation: gelis-soldan .22s ease-out; }
+@keyframes gelis-sagdan { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes gelis-soldan { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gelis-sagdan, .gelis-soldan { animation: none; } }
 .kunye { font-size: 14px; color: var(--soluk); }
 .dinle-liste { list-style: none; padding: 0; margin: 0; }
 .dinle-liste li { margin: 6px 0; }
