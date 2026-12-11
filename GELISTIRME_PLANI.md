@@ -22,5 +22,7 @@ Sıradakiler (1.4 sonrası):
 
 Sürüm 1.5 (11 Aralık 2026): Bakım sürümü. Arama metni her kayıt için bir kez hazırlanıyor, bu sayede telefonda yazarken liste daha hızlı tepki veriyor. Bir türküden listeye dönünce kaldığın yer korunuyor. Bozuk bir bağlantı açıldığında uygulama artık takılı kalmıyor. iPhone'da akort aletinin ses bağlamı düğmeye dokunulduğu anda açılıyor. Ekran okuyucular için yıldız düğmeleri türkünün adını söylüyor, sayfa başlığı ve odak her sayfada güncelleniyor. Maskable simge çevrimdışı önbelleğe eklendi.
 
+Sürüm 1.6 (11 Aralık 2026): Bir türkünün sözlerini sola kaydırınca rastgele bir türkü açılıyor. Sağa kaydırınca bu yolla açılan bir önceki türküye dönülüyor. Sözlerin altındaki "Rastgele bir türkü aç" düğmesi aynı işi görüyor. Rastgele seçim yalnızca sözü uygulamada bulunan kayıtlar arasından yapılıyor. Tam ekran kipi türküden türküye geçerken düğmesiyle birlikte korunuyor.
+
 İleride:
 - Google Play için TWA paketi (Bubblewrap ya da PWABuilder) ve `app/.well-known/assetlinks.json`.
