@@ -7,10 +7,10 @@ for _ek in ('ws/pages3.json','ws/pages4.json'):
     if os.path.exists(_ek):
         for _t,_p in json.load(open(_ek)).items(): pages.setdefault(_t,_p)
 # Aynı ozanın farklı yazımlarını tek ada indir
-AD_ESLE={'Hatayi':'Şah Hatayi','Hatâyî':'Şah Hatayi','Şah Hatâyî':'Şah Hatayi','Şah İsmail Hatayi':'Şah Hatayi','Şah Hatayî':'Şah Hatayi','Pir Sultan':'Pir Sultan Abdal','Pir Sultan Abdal ':'Pir Sultan Abdal'}
+AD_ESLE={'Aşık Sümmani':'Sümmani','Âşık Sümmani':'Sümmani','Hatayi':'Şah Hatayi','Hatâyî':'Şah Hatayi','Şah Hatâyî':'Şah Hatayi','Şah İsmail Hatayi':'Şah Hatayi','Şah Hatayî':'Şah Hatayi','Pir Sultan':'Pir Sultan Abdal','Pir Sultan Abdal ':'Pir Sultan Abdal'}
 OZAN_DEYIS={'Şah Hatayi','Kul Nesimi','Kul Hüseyin','Ruhsati','Kaygusuz Abdal','Seyyid Ali Sultan','Kul Mazlum','Yemini','Abdal Musa','Pir Sultan Abdal','Kul Himmet','Virani','Teslim Abdal','Muhyiddin Abdal','Sıdkı Baba','Derviş Ali','Kul Hasan','Yunus Emre'}
 OZAN_PD=OZAN_DEYIS|{'Karacaoğlan','Seyrani'}
-YASAK=re.compile(r'Akarsu|Veysel|Sefil Selimi|Nesimi Çimen|Mesleki|Bursalı',re.I)
+YASAK=re.compile(r'Kerim Sezer|Akarsu|Veysel|Sefil Selimi|Nesimi Çimen|Mesleki|Bursalı',re.I)
 ILLER=['Tunceli','Erzincan','Sivas','Malatya','Elazığ','Bingöl','Erzurum','Kars','Kayseri','Tokat','Yozgat','Adıyaman','Kahramanmaraş','Çorum','Amasya','Gaziantep','Diyarbakır','Ankara','Kırşehir','Muş']
 def sade(s):
     s=s.lower().replace('İ','i').replace('ı','i')
