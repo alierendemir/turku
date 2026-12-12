@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var SURUM = "1.6";
+  var SURUM = "1.7";
   var sayfa = document.getElementById("sayfa");
 
   /* ---------- Yardımcılar ---------- */

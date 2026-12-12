@@ -24,5 +24,7 @@ Sürüm 1.5 (11 Aralık 2026): Bakım sürümü. Arama metni her kayıt için bi
 
 Sürüm 1.6 (11 Aralık 2026): Bir türkünün sözlerini sola kaydırınca rastgele bir türkü açılıyor. Sağa kaydırınca bu yolla açılan bir önceki türküye dönülüyor. Sözlerin altındaki "Rastgele bir türkü aç" düğmesi aynı işi görüyor. Rastgele seçim yalnızca sözü uygulamada bulunan kayıtlar arasından yapılıyor. Tam ekran kipi türküden türküye geçerken düğmesiyle birlikte korunuyor.
 
+Sürüm 1.7 (12 Aralık 2026): 1203 kayıt. Vikikaynak'tan 161 yeni türkü sözü eklendi: Erzurum 89, Kars 41, Kahramanmaraş 16, Adıyaman 14 ve Bingöl 1. Bingöl kategorisinde Vikikaynak'ta yalnızca iki sayfa var, biri daha önce eklenmişti. İlk iki dizesi ve ozanı var olan bir kayıtla aynı olan sayfalar eklenmedi, var olan kayıtlar değiştirilmedi. Sümmani'nin üç şiiri kamu malı olduğu için alındı. Söz sahibinin telif durumu doğrulanamayan "Hoş Gelişler Ola Kahraman Enver Paşa" dışarıda bırakıldı. Pir Sultan Abdal için Vikikaynak dışında erişilebilir ve telifi düşmüş bir derleme bulunamadı, bu madde sıradakilerde kalıyor.
+
 İleride:
 - Google Play için TWA paketi (Bubblewrap ya da PWABuilder) ve `app/.well-known/assetlinks.json`.

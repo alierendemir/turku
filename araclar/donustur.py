@@ -3,13 +3,14 @@ sys.path.insert(0,'.'); from linkler import LINK
 from antoloji import cozumle
 pages=json.load(open('ws/pages.json'))
 import os
-if os.path.exists('ws/pages3.json'):
-    for _t,_p in json.load(open('ws/pages3.json')).items(): pages.setdefault(_t,_p)
+for _ek in ('ws/pages3.json','ws/pages4.json'):
+    if os.path.exists(_ek):
+        for _t,_p in json.load(open(_ek)).items(): pages.setdefault(_t,_p)
 # Aynı ozanın farklı yazımlarını tek ada indir
-AD_ESLE={'Hatayi':'Şah Hatayi','Hatâyî':'Şah Hatayi','Şah Hatâyî':'Şah Hatayi','Şah İsmail Hatayi':'Şah Hatayi','Şah Hatayî':'Şah Hatayi','Pir Sultan':'Pir Sultan Abdal','Pir Sultan Abdal ':'Pir Sultan Abdal'}
+AD_ESLE={'Aşık Sümmani':'Sümmani','Âşık Sümmani':'Sümmani','Hatayi':'Şah Hatayi','Hatâyî':'Şah Hatayi','Şah Hatâyî':'Şah Hatayi','Şah İsmail Hatayi':'Şah Hatayi','Şah Hatayî':'Şah Hatayi','Pir Sultan':'Pir Sultan Abdal','Pir Sultan Abdal ':'Pir Sultan Abdal'}
 OZAN_DEYIS={'Şah Hatayi','Kul Nesimi','Kul Hüseyin','Ruhsati','Kaygusuz Abdal','Seyyid Ali Sultan','Kul Mazlum','Yemini','Abdal Musa','Pir Sultan Abdal','Kul Himmet','Virani','Teslim Abdal','Muhyiddin Abdal','Sıdkı Baba','Derviş Ali','Kul Hasan','Yunus Emre'}
 OZAN_PD=OZAN_DEYIS|{'Karacaoğlan','Seyrani'}
-YASAK=re.compile(r'Akarsu|Veysel|Sefil Selimi|Nesimi Çimen|Mesleki|Bursalı',re.I)
+YASAK=re.compile(r'Kerim Sezer|Akarsu|Veysel|Sefil Selimi|Nesimi Çimen|Mesleki|Bursalı',re.I)
 ILLER=['Tunceli','Erzincan','Sivas','Malatya','Elazığ','Bingöl','Erzurum','Kars','Kayseri','Tokat','Yozgat','Adıyaman','Kahramanmaraş','Çorum','Amasya','Gaziantep','Diyarbakır','Ankara','Kırşehir','Muş']
 def sade(s):
     s=s.lower().replace('İ','i').replace('ı','i')
@@ -111,6 +112,21 @@ for ad,sair,tur,dil,yore,lst in B:
     if not k['dil']: del k['dil']
     if not k['tur']: del k['tur']
     kayit.append(k)
+# Çift kayıt: ilk iki dizesi ve ozanı aynı olan sözlü kayıtlardan yalnızca ilki kalır
+_js=open('../app/data/turkuler.js').read()
+_var={x['id'] for x in json.loads(_js[_js.index('var TURKULER = ')+15:].rstrip().rstrip(';'))}
+_gor=set(); _tek=[]
+def _izi(_k): return (' '.join(sade('\n'.join(_k['soz'][0].split('\n')[:2]))), _k.get('sair',''))
+for _k in kayit:
+    if _k['id'] in _var and _k.get('soz'): _gor.add(_izi(_k))
+for _k in kayit:
+    if _k['id'] in _var: _tek.append(_k); continue
+    if _k.get('soz'):
+        _iz=_izi(_k)
+        if _iz in _gor: atlanan.append((_k['ad'],'cift')); continue
+        _gor.add(_iz)
+    _tek.append(_k)
+kayit=_tek
 # yinelenen id
 gor={}
 for k in kayit:
