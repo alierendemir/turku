@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var SURUM = "1.7";
+  var SURUM = "1.8";
   var sayfa = document.getElementById("sayfa");
 
   /* ---------- Yardımcılar ---------- */
@@ -614,7 +614,7 @@
         return '<button class="cip" data-tema="' + x[0] + '" aria-pressed="' + (tema === x[0]) + '">' + x[1] + "</button>";
       }).join("") + "</div>" +
       "<h2>Gizlilik</h2><div class=\"kart not\"><p>Uygulama hiçbir kişisel veri toplamaz, hesap istemez ve reklam içermez. Repertuvarın, notların ve eklediğin türküler yalnızca bu cihazın tarayıcı belleğinde durur. Akort aleti mikrofon sesini cihazın içinde işler, hiçbir yere göndermez.</p></div>" +
-      '<p class="not">Aynı geliştiricinin diğer uygulaması: <a href="https://alierendemir.github.io/sosyoloji/" target="_blank" rel="noopener">Sosyoloji Cebimde</a></p>';
+      '<div data-aed-uygulamalar="turku"></div>';
     Array.prototype.forEach.call(sayfa.querySelectorAll("[data-tema]"), function (b) {
       b.addEventListener("click", function () {
         yaz("turku-tema", b.getAttribute("data-tema")); temaUygula();
