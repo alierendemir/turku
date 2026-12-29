@@ -1,6 +1,6 @@
 /* Türkü Defteri çevrimdışı önbelleği. Önce ağdan güncel dosya istenir, internet yoksa önbellekteki kopya kullanılır.
    Böylece yeni eklenen türküler bağlantı olduğunda kendiliğinden gelir. İçerik güncellendiğinde SURUM değerini artır. */
-var SURUM = "turku-defteri-v6";
+var SURUM = "turku-defteri-v7";
 var DOSYALAR = [
   "./",
   "index.html",
@@ -9,6 +9,7 @@ var DOSYALAR = [
   "akort.js",
   "kurulum.js",
   "aed-uygulamalar.js",
+  "aed-sayac.js",
   "manifest.webmanifest",
   "data/turkuler.js",
   "data/duzenler.js",

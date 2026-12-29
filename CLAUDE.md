@@ -4,7 +4,7 @@ Bu depo Ali Eren Demir'in "Türkü Defteri" uygulamasıdır. Sosyoloji Cebimde (
 
 ## Uygulama
 - `app/` klasöründe derleme gerektirmeyen bir PWA. Yayın adresi: https://alierendemir.github.io/turku/ . `main` dalına giren her `app/` değişikliği `.github/workflows/pages.yml` ile yayınlanır.
-- Dosyalar: `app/app.js` (sayfalar, repertuvar, ekranı açık tutma), `app/akort.js` (mikrofonlu bağlama akort aleti), `app/kurulum.js` (İndir penceresi), `app/data/turkuler.js` (türküler), `app/data/duzenler.js` (Kaya 2021, Tablo 3), `app/sw.js` (önbellek, `SURUM` "turku-defteri-" ile başlar).
+- Dosyalar: `app/app.js` (sayfalar, repertuvar, ekranı açık tutma), `app/akort.js` (mikrofonlu bağlama akort aleti), `app/kurulum.js` (İndir penceresi), `app/data/turkuler.js` (türküler), `app/data/duzenler.js` (Kaya 2021, Tablo 3), `app/sw.js` (önbellek, `SURUM` "turku-defteri-" ile başlar), `app/aed-sayac.js` (GoatCounter'a çerezsiz, anonim açılış sayımı, panel alierendemir.goatcounter.com, dokuz uygulamada aynı dosya, yerel depolamaya dokunmaz).
 - Eski adres `alierendemir.github.io/sosyoloji/turku/` bu adrese yönlendirir. Aynı köken olduğu için repertuvar, notlar ve eklenen türküler (localStorage) yeni adreste de görünür.
 
 ## Güncelleme
