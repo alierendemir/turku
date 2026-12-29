@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var SURUM = "1.8";
+  var SURUM = "1.9";
   var sayfa = document.getElementById("sayfa");
 
   /* ---------- Yardımcılar ---------- */
@@ -613,7 +613,7 @@
       '<div class="cipler" role="group" aria-label="Tema">' + [["sistem", "Cihaza göre"], ["acik", "Açık"], ["koyu", "Koyu"]].map(function (x) {
         return '<button class="cip" data-tema="' + x[0] + '" aria-pressed="' + (tema === x[0]) + '">' + x[1] + "</button>";
       }).join("") + "</div>" +
-      "<h2>Gizlilik</h2><div class=\"kart not\"><p>Uygulama hiçbir kişisel veri toplamaz, hesap istemez ve reklam içermez. Repertuvarın, notların ve eklediğin türküler yalnızca bu cihazın tarayıcı belleğinde durur. Akort aleti mikrofon sesini cihazın içinde işler, hiçbir yere göndermez.</p></div>" +
+      "<h2>Gizlilik</h2><div class=\"kart not\"><p>Uygulama hiçbir kişisel veri toplamaz, hesap istemez ve reklam içermez. Kaç kişinin kullandığını görmek için uygulama her açılışta GoatCounter’a çerez ve kimlik içermeyen anonim bir sayım gönderir, kayıtların bu sayıma girmez. Repertuvarın, notların ve eklediğin türküler yalnızca bu cihazın tarayıcı belleğinde durur. Akort aleti mikrofon sesini cihazın içinde işler, hiçbir yere göndermez.</p></div>" +
       '<div data-aed-uygulamalar="turku"></div>';
     Array.prototype.forEach.call(sayfa.querySelectorAll("[data-tema]"), function (b) {
       b.addEventListener("click", function () {
